@@ -1,3 +1,18 @@
+// Không cho trình duyệt khôi phục vị trí cuộn/hash cũ sau khi reload.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+function resetMainScroll() {
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
+if (window.location.hash) {
+  history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+}
+resetMainScroll();
+window.addEventListener("pageshow", resetMainScroll);
+
 // Javis note: Chỉ cần sửa khối này để cá nhân hoá toàn bộ thiệp.
 const wedding = {
   bride: "Mai Hoa",
@@ -110,6 +125,7 @@ document.querySelector("#coverBack").addEventListener("click", () => {
 document.querySelector("#openInvitation").addEventListener("click", event => {
   const button = event.currentTarget;
   if (invitationCover.classList.contains("is-opening")) return;
+  resetMainScroll();
   button.disabled = true;
   invitationCover.classList.add("is-opening");
   weddingMusic.volume = 0;
@@ -120,6 +136,7 @@ document.querySelector("#openInvitation").addEventListener("click", event => {
 
   setTimeout(() => {
     const site = document.querySelector("#siteContent");
+    resetMainScroll();
     site.classList.add("is-open");
     site.setAttribute("aria-hidden", "false");
     welcomeScreen.classList.add("is-leaving");
@@ -133,6 +150,7 @@ document.querySelector("#openInvitation").addEventListener("click", event => {
     }, 50);
     setTimeout(() => {
       welcomeScreen.remove();
+      resetMainScroll();
       requestAnimationFrame(() => requestAnimationFrame(startScrollReveal));
     }, 750);
   }, 900);
@@ -375,10 +393,51 @@ const wishSuggestions = [
   "Từ hôm nay, chúc hai bạn có thêm một người bạn đời để sẻ chia mọi niềm vui và nỗi buồn."
 ];
 
-// Lớp lưu tạm phía trình duyệt. Có thể thay hai hàm này bằng Supabase mà không đổi giao diện.
+// Lưu và đọc lời chúc chung qua Supabase REST API.
+const supabaseConfig = window.SUPABASE_CONFIG || {};
+const supabaseConfigured = Boolean(
+  supabaseConfig.url
+  && supabaseConfig.publishableKey
+  && !supabaseConfig.publishableKey.startsWith("PASTE_")
+);
+
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: supabaseConfig.publishableKey,
+    Authorization: `Bearer ${supabaseConfig.publishableKey}`,
+    ...extra
+  };
+}
+
 const wishStore = {
-  load: () => JSON.parse(localStorage.getItem("weddingWishes") || "[]"),
-  save: wishes => localStorage.setItem("weddingWishes", JSON.stringify(wishes))
+  async load() {
+    if (!supabaseConfigured) throw new Error("Supabase chưa được cấu hình Publishable key.");
+    const query = "select=id,name,message,guest_side,created_at&is_approved=eq.true&order=created_at.desc&limit=100";
+    const response = await fetch(`${supabaseConfig.url}/rest/v1/wishes?${query}`, {
+      headers: supabaseHeaders()
+    });
+    if (!response.ok) throw new Error(`Không tải được lời chúc (${response.status}).`);
+    return response.json();
+  },
+  async save(wish) {
+    if (!supabaseConfigured) throw new Error("Supabase chưa được cấu hình Publishable key.");
+    const response = await fetch(`${supabaseConfig.url}/rest/v1/wishes`, {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      }),
+      body: JSON.stringify({
+        name: wish.name,
+        message: wish.message,
+        guest_side: wish.guestSide || null
+      })
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw new Error(`Không gửi được lời chúc (${response.status}): ${detail}`);
+    }
+  }
 };
 
 const wishDialog = document.querySelector("#wishDialog");
@@ -389,6 +448,20 @@ const wishForm = document.querySelector("#wishForm");
 
 if (guestName !== "Quý khách") wishForm.elements.name.value = guestName;
 
+function updateCharacterCount(input) {
+  const counter = document.querySelector(`[data-count-for="${input.id}"]`);
+  if (!counter) return;
+  counter.textContent = `${input.value.length}/${input.maxLength}`;
+  counter.classList.toggle("is-near-limit", input.value.length >= input.maxLength * 0.9);
+}
+
+document.querySelectorAll("[data-count-for]").forEach(counter => {
+  const input = document.querySelector(`#${counter.dataset.countFor}`);
+  if (!input) return;
+  input.addEventListener("input", () => updateCharacterCount(input));
+  updateCharacterCount(input);
+});
+
 function renderSuggestions() {
   suggestionList.replaceChildren();
   [...wishSuggestions].sort(() => Math.random() - 0.5).slice(0, 5).forEach(message => {
@@ -397,6 +470,7 @@ function renderSuggestions() {
     button.textContent = message;
     button.addEventListener("click", () => {
       wishMessage.value = message;
+      updateCharacterCount(wishMessage);
       wishDialog.close();
       wishMessage.focus();
     });
@@ -404,23 +478,38 @@ function renderSuggestions() {
   });
 }
 
-function renderWishes() {
+async function renderWishes() {
   wishList.replaceChildren();
-  wishStore.load().slice().reverse().forEach(wish => {
+  wishList.setAttribute("aria-busy", "true");
+  try {
+    const wishes = await wishStore.load();
+    wishes.forEach(wish => {
     const article = document.createElement("article");
     const header = document.createElement("header");
     const author = document.createElement("strong");
     const time = document.createElement("time");
     const message = document.createElement("p");
     author.textContent = wish.name;
-    const createdAt = new Date(wish.createdAt);
-    time.dateTime = wish.createdAt;
+    const createdAtValue = wish.created_at || wish.createdAt;
+    const createdAt = new Date(createdAtValue);
+    time.dateTime = createdAtValue;
     time.textContent = Number.isNaN(createdAt.getTime()) ? "" : createdAt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
     message.textContent = wish.message;
     header.append(author, time);
     article.append(header, message);
     wishList.appendChild(article);
-  });
+    });
+  } catch (error) {
+    const notice = document.createElement("p");
+    notice.className = "wish-load-error";
+    notice.textContent = supabaseConfigured
+      ? "Chưa thể tải lời chúc. Vui lòng thử lại sau."
+      : "Chưa cấu hình kết nối Supabase.";
+    wishList.appendChild(notice);
+    console.error(error);
+  } finally {
+    wishList.removeAttribute("aria-busy");
+  }
 }
 
 document.querySelector("#suggestWish").addEventListener("click", () => {
@@ -462,20 +551,32 @@ document.querySelectorAll(".copy-account").forEach(button => {
   });
 });
 
-wishForm.addEventListener("submit", event => {
+wishForm.addEventListener("submit", async event => {
   event.preventDefault();
+  const submitButton = wishForm.querySelector('[type="submit"]');
+  const formNote = document.querySelector("#formNote");
   const data = new FormData(wishForm);
   const wish = {
     name: data.get("name").trim(),
     message: data.get("message").trim(),
-    createdAt: new Date().toISOString()
+    guestSide: sessionStorage.getItem("weddingGuestSide") || null
   };
-  const wishes = wishStore.load();
-  wishes.push(wish);
-  wishStore.save(wishes);
-  renderWishes();
-  document.querySelector("#formNote").textContent = `Cảm ơn ${wish.name}! Lời chúc của bạn đã được ghi lại. ♡`;
-  wishForm.elements.message.value = "";
+  if (!wish.name || !wish.message) return;
+
+  submitButton.disabled = true;
+  formNote.textContent = "Đang gửi lời chúc...";
+  try {
+    await wishStore.save(wish);
+    await renderWishes();
+    formNote.textContent = `Cảm ơn ${wish.name}! Lời chúc của bạn đã được ghi lại. ♡`;
+    wishForm.elements.message.value = "";
+    updateCharacterCount(wishMessage);
+  } catch (error) {
+    formNote.textContent = "Chưa gửi được lời chúc. Bạn vui lòng thử lại nhé.";
+    console.error(error);
+  } finally {
+    submitButton.disabled = false;
+  }
 });
 
 renderWishes();

@@ -2202,6 +2202,25 @@ footer p {
     white-space: nowrap
 }
 
+.field-heading {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 14px
+}
+
+.char-count {
+    color: #6b7b4fb3;
+    font: 400 11px "Be Vietnam Pro", sans-serif;
+    letter-spacing: .04em;
+    text-transform: none;
+    transition: color .2s ease
+}
+
+.char-count.is-near-limit {
+    color: #9b653f;
+    font-weight: 600
+}
+
 .wish-form input,
 .wish-form textarea {
     width: 100%;
@@ -3296,6 +3315,17 @@ footer p {
 
 .gift-account[hidden] {
     display: none !important
+}
+
+.send-wish:disabled {
+    cursor: wait;
+    opacity: .68
+}
+
+.wish-load-error {
+    padding: 18px;
+    color: #6b7b4fb3;
+    text-align: center
 }
 
 .gift-account {

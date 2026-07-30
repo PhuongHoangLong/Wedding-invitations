@@ -13,7 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Great+Vibes&amp;display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="index.css?v=gift-mobile-8">
+    <link rel="stylesheet" href="index.css?v=wish-counter-12">
 </head>
 
 <body>
@@ -177,9 +177,9 @@
                 </div>
                 <form class="wish-form reveal" id="wishForm">
                     <div class="wish-form-heading"><span>Sổ lưu bút</span></div>
-                    <label><span class="field-label">Họ và tên</span><input name="name" type="text"
+                    <label><span class="field-heading"><span class="field-label">Họ và tên</span><small class="char-count" data-count-for="wishName">0/80</small></span><input id="wishName" name="name" type="text"
                             placeholder="Nhập tên*" required maxlength="80"></label>
-                    <label><span class="field-label">Lời chúc</span>
+                    <label><span class="field-heading"><span class="field-label">Lời chúc</span><small class="char-count" data-count-for="wishMessage">0/500</small></span>
                         <textarea name="message" id="wishMessage" rows="5" placeholder="Nhập lời chúc*" required
                             maxlength="500"></textarea>
                     </label>
@@ -244,7 +244,8 @@
     </button>
 
     <script src="guests.js"></script>
-    <script src="index.js?v=gift-mobile-8"></script>
+    <script src="supabase-config.js?v=1"></script>
+    <script src="index.js?v=wish-counter-12"></script>
 </body>
 
 </html>
