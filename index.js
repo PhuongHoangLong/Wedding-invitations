@@ -32,11 +32,13 @@ const guestCopy = {
 const familyVenue = {
   groom: {
     name: "Tư gia nhà trai",
-    address: "Số 14A, cụm 10, xóm 3, thôn La Thiên, xã Tản Hồng, Ba Vì, Hà Nội"
+    address: "Số Nhà 14, Ngõ 20 La Thiện, Xã Cổ Đô (Tản Hồng cũ), Thành Phố Hà Nội",
+    mapUrl: "https://maps.app.goo.gl/1xuwnMnj9jxj4D9N6"
   },
   bride: {
     name: "Tư gia nhà gái",
-    address: "Khu 3, thôn Phượng Lâu, xã Việt Xuân, huyện Vĩnh Tường, tỉnh Vĩnh Phúc"
+    address: "Khu 3, thôn Phượng Lâu, xã Vĩnh Thành, Phú Thọ",
+    mapUrl: "https://maps.app.goo.gl/uUEvXsZQYYS36xQ1A"
   }
 };
 
@@ -51,7 +53,7 @@ function renderCoupleOrder(side) {
     ? [wedding.groom, wedding.bride]
     : [wedding.bride, wedding.groom];
 
-  ["#coverNames", ".hero h1", ".signature", "footer div"].forEach(selector => {
+  ["#coverNames", ".signature", "footer div"].forEach(selector => {
     const container = document.querySelector(selector);
     if (!container) return;
     const nameElements = container.querySelectorAll("[data-bride], [data-groom]");
@@ -80,6 +82,37 @@ const musicToggle = document.querySelector("#musicToggle");
 const coverFamily = document.querySelector("#coverFamily");
 if (coverFamily) coverFamily.textContent = guestName;
 
+const heroSlides = [...document.querySelectorAll("[data-hero-slide]")];
+const heroSlideDots = [...document.querySelectorAll(".hero-slide-dot")];
+let heroSlideIndex = 0;
+let heroAutoplayId;
+
+function showHeroSlide(index) {
+  heroSlideIndex = (index + heroSlides.length) % heroSlides.length;
+  heroSlides.forEach((slide, slideIndex) => {
+    const isActive = slideIndex === heroSlideIndex;
+    slide.classList.toggle("is-active", isActive);
+    slide.setAttribute("aria-hidden", String(!isActive));
+  });
+  heroSlideDots.forEach((dot, dotIndex) => {
+    const isActive = dotIndex === heroSlideIndex;
+    dot.classList.toggle("is-active", isActive);
+    dot.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function startHeroAutoplay() {
+  clearInterval(heroAutoplayId);
+  heroAutoplayId = setInterval(() => showHeroSlide(heroSlideIndex + 1), 6000);
+}
+
+heroSlideDots.forEach((dot, index) => {
+  dot.addEventListener("click", () => {
+    showHeroSlide(index);
+    startHeroAutoplay();
+  });
+});
+
 // Lá được dựng bằng CSS để chuyển động nhẹ mà không cần tải thư viện nặng.
 const leafLayer = document.querySelector("#fallingLeaves");
 for (let index = 0; index < 24; index += 1) {
@@ -105,10 +138,12 @@ document.querySelectorAll("[data-side]").forEach(button => {
     });
     document.querySelectorAll("[data-family-address]").forEach(element => {
       element.firstChild.textContent = `${familyVenue[side].address} `;
-      element.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(familyVenue[side].address)}`;
+      element.href = familyVenue[side].mapUrl
+        || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(familyVenue[side].address)}`;
     });
     renderCoupleOrder(side);
     renderGiftAccount(side);
+    showHeroSlide(side === "groom" ? 0 : 1);
     sessionStorage.setItem("weddingGuestSide", side);
     guestPicker.classList.add("is-hidden");
     invitationCover.classList.add("is-visible");
@@ -139,6 +174,7 @@ document.querySelector("#openInvitation").addEventListener("click", event => {
     resetMainScroll();
     site.classList.add("is-open");
     site.setAttribute("aria-hidden", "false");
+    startHeroAutoplay();
     welcomeScreen.classList.add("is-leaving");
     musicToggle.classList.add("is-visible");
     document.body.style.overflow = "auto";
@@ -178,8 +214,32 @@ document.title = `Thiệp cưới | ${wedding.bride} & ${wedding.groom}`;
 document.querySelectorAll("[data-bride]").forEach(el => el.textContent = wedding.bride);
 document.querySelectorAll("[data-groom]").forEach(el => el.textContent = wedding.groom);
 document.querySelectorAll("[data-wedding-year]").forEach(el => el.textContent = new Date(wedding.date).getFullYear());
-const dateLabel = document.querySelector("[data-date-label]");
-if (dateLabel) dateLabel.textContent = wedding.dateLabel;
+document.querySelectorAll("[data-date-label]").forEach(el => el.textContent = wedding.dateLabel);
+
+const countdownGrid = document.querySelector("#countdownGrid");
+const countdownMessage = document.querySelector("#countdownMessage");
+if (countdownGrid && countdownMessage) {
+  const weddingTime = new Date(wedding.date).getTime();
+  let countdownInterval;
+
+  function updateWeddingCountdown() {
+    const remaining = weddingTime - Date.now();
+    if (remaining <= 0) {
+      countdownGrid.hidden = true;
+      countdownMessage.hidden = false;
+      if (countdownInterval) clearInterval(countdownInterval);
+      return;
+    }
+
+    document.querySelector("#countdownDays").textContent = String(Math.floor(remaining / 86400000)).padStart(3, "0");
+    document.querySelector("#countdownHours").textContent = String(Math.floor((remaining / 3600000) % 24)).padStart(2, "0");
+    document.querySelector("#countdownMinutes").textContent = String(Math.floor((remaining / 60000) % 60)).padStart(2, "0");
+    document.querySelector("#countdownSeconds").textContent = String(Math.floor((remaining / 1000) % 60)).padStart(2, "0");
+  }
+
+  updateWeddingCountdown();
+  if (weddingTime > Date.now()) countdownInterval = window.setInterval(updateWeddingCountdown, 1000);
+}
 
 // Chỉ khởi tạo reveal sau khi màn mở thiệp đã nhường chỗ cho trang chính.
 let sectionObserver;
@@ -211,7 +271,9 @@ function startScrollReveal() {
     "#invitation .wedding-calendar",
     "#event .schedule-heading .section-kicker",
     "#event .schedule-heading h2",
+    "#event .wedding-countdown",
     "#event .wedding-schedule h3",
+    "#event .schedule-day h4",
     "#event .schedule-item",
     "#gallery .gallery-title .section-kicker",
     "#gallery .gallery-title h2",
@@ -269,14 +331,20 @@ const galleryTrack = document.querySelector("#galleryTrack");
 if (galleryTrack) {
   const originalSlides = [...galleryTrack.querySelectorAll(".gallery-item")];
   const dots = document.querySelector("#galleryDots");
+  const galleryLightbox = document.querySelector("#galleryLightbox");
+  const galleryLightboxImage = document.querySelector("#galleryLightboxImage");
+  const galleryLightboxCount = document.querySelector("#galleryLightboxCount");
+  const closeGalleryLightbox = document.querySelector("#closeGalleryLightbox");
   const slideCount = originalSlides.length;
   let currentIndex = slideCount;
+  let lightboxIndex = 0;
   let autoplayId;
   let scrollTimer;
   let dragStartX = 0;
   let dragStartScroll = 0;
   let isDragging = false;
   let didDrag = false;
+  let pressedSlide = null;
 
   // Ba bộ slide giúp việc chuyển từ ảnh cuối sang ảnh đầu diễn ra liền mạch.
   originalSlides.slice().reverse().forEach(slide => {
@@ -328,8 +396,54 @@ if (galleryTrack) {
 
   const startAutoplay = () => {
     clearInterval(autoplayId);
+    if (galleryLightbox.open) return;
     autoplayId = setInterval(() => centerSlide(currentIndex + 1), 4000);
   };
+
+  const showLightboxImage = index => {
+    lightboxIndex = (index + slideCount) % slideCount;
+    const image = originalSlides[lightboxIndex].querySelector("img");
+    galleryLightboxImage.src = image.currentSrc || image.src;
+    galleryLightboxImage.alt = image.alt;
+    galleryLightboxCount.textContent = `${lightboxIndex + 1} / ${slideCount}`;
+    centerSlide(slideCount + lightboxIndex);
+  };
+
+  const openLightbox = slide => {
+    const image = slide.querySelector("img");
+    const imageIndex = originalSlides.findIndex(original =>
+      original.querySelector("img").getAttribute("src") === image.getAttribute("src")
+    );
+    if (imageIndex < 0) return;
+
+    clearInterval(autoplayId);
+    showLightboxImage(imageIndex);
+    galleryLightbox.showModal();
+    closeGalleryLightbox.focus();
+  };
+
+  const closeLightbox = () => galleryLightbox.close();
+
+  document.querySelector("#previousGalleryImage").addEventListener("click", () => showLightboxImage(lightboxIndex - 1));
+  document.querySelector("#nextGalleryImage").addEventListener("click", () => showLightboxImage(lightboxIndex + 1));
+  closeGalleryLightbox.addEventListener("click", closeLightbox);
+  galleryLightbox.addEventListener("click", event => {
+    if (event.target === galleryLightbox) closeLightbox();
+  });
+  galleryLightbox.addEventListener("close", startAutoplay);
+  document.addEventListener("keydown", event => {
+    if (!galleryLightbox.open) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeLightbox();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showLightboxImage(lightboxIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showLightboxImage(lightboxIndex + 1);
+    }
+  });
 
   document.querySelector(".gallery-prev").addEventListener("click", () => { centerSlide(currentIndex - 1); startAutoplay(); });
   document.querySelector(".gallery-next").addEventListener("click", () => { centerSlide(currentIndex + 1); startAutoplay(); });
@@ -344,35 +458,44 @@ if (galleryTrack) {
 
   galleryTrack.addEventListener("pointerdown", event => {
     clearInterval(autoplayId);
-    if (event.pointerType !== "mouse") return;
-    isDragging = true;
+    pressedSlide = event.target.closest(".gallery-item");
     didDrag = false;
     dragStartX = event.clientX;
     dragStartScroll = galleryTrack.scrollLeft;
+    if (event.pointerType !== "mouse") return;
+    isDragging = true;
     galleryTrack.classList.add("is-dragging");
     galleryTrack.setPointerCapture(event.pointerId);
   });
   galleryTrack.addEventListener("pointermove", event => {
-    if (!isDragging) return;
     const distance = event.clientX - dragStartX;
     if (Math.abs(distance) > 4) didDrag = true;
+    if (!isDragging) return;
     galleryTrack.scrollLeft = dragStartScroll - distance;
   });
   galleryTrack.addEventListener("pointerup", () => {
+    const clickedSlide = didDrag ? null : pressedSlide;
+    pressedSlide = null;
     isDragging = false;
     galleryTrack.classList.remove("is-dragging");
-    centerSlide(currentIndex);
+    if (clickedSlide) {
+      centerSlide(slides.indexOf(clickedSlide));
+      openLightbox(clickedSlide);
+    } else {
+      centerSlide(currentIndex);
+    }
     startAutoplay();
   });
   galleryTrack.addEventListener("pointercancel", () => {
+    pressedSlide = null;
     isDragging = false;
     galleryTrack.classList.remove("is-dragging");
     startAutoplay();
   });
-  slides.forEach((slide, index) => slide.addEventListener("click", event => {
-    if (didDrag) { event.preventDefault(); didDrag = false; return; }
-    centerSlide(index);
-    startAutoplay();
+  slides.forEach(slide => slide.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openLightbox(slide);
   }));
   galleryTrack.addEventListener("mouseenter", () => clearInterval(autoplayId));
   galleryTrack.addEventListener("mouseleave", startAutoplay);
@@ -484,20 +607,20 @@ async function renderWishes() {
   try {
     const wishes = await wishStore.load();
     wishes.forEach(wish => {
-    const article = document.createElement("article");
-    const header = document.createElement("header");
-    const author = document.createElement("strong");
-    const time = document.createElement("time");
-    const message = document.createElement("p");
-    author.textContent = wish.name;
-    const createdAtValue = wish.created_at || wish.createdAt;
-    const createdAt = new Date(createdAtValue);
-    time.dateTime = createdAtValue;
-    time.textContent = Number.isNaN(createdAt.getTime()) ? "" : createdAt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
-    message.textContent = wish.message;
-    header.append(author, time);
-    article.append(header, message);
-    wishList.appendChild(article);
+      const article = document.createElement("article");
+      const header = document.createElement("header");
+      const author = document.createElement("strong");
+      const time = document.createElement("time");
+      const message = document.createElement("p");
+      author.textContent = wish.name;
+      const createdAtValue = wish.created_at || wish.createdAt;
+      const createdAt = new Date(createdAtValue);
+      time.dateTime = createdAtValue;
+      time.textContent = Number.isNaN(createdAt.getTime()) ? "" : createdAt.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+      message.textContent = wish.message;
+      header.append(author, time);
+      article.append(header, message);
+      wishList.appendChild(article);
     });
   } catch (error) {
     const notice = document.createElement("p");

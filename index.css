@@ -60,22 +60,177 @@ textarea {
     position: relative;
     height: 100svh;
     min-height: 680px;
-    background: #26302c;
+    background: #29352a;
     color: #fff;
     overflow: hidden
 }
 
-.hero-photo {
+.hero-slides {
     position: absolute;
-    inset: 0;
-    background: url("images/DSC05186.jpg") center 22%/cover no-repeat;
-    filter: saturate(.72) contrast(.96)
+    inset: 0
 }
 
-.hero-wash {
+.hero-slide {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(23, 31, 28, .72), rgba(23, 31, 28, .18) 52%, rgba(23, 31, 28, .28)), linear-gradient(0deg, rgba(23, 31, 28, .5), transparent 50%)
+    display: grid;
+    grid-template-columns: 46% 54%;
+    background: #29352a;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .8s ease, visibility .8s ease
+}
+
+.hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto
+}
+
+.hero-profile-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 24px 84px;
+    background: #fff;
+    text-align: center;
+}
+
+.hero-profile-copy:before,
+.hero-profile-copy:after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 1px;
+    height: 16%;
+    background: rgb(114 129 88);
+}
+
+.hero-profile-copy:before {
+    top: 8%
+}
+
+.hero-profile-copy:after {
+    bottom: 8%
+}
+
+.hero .eyebrow {
+    margin: 0 0 28px;
+    color: #e8eddf;
+    font-size: 10px;
+    letter-spacing: .2em
+}
+
+.hero-role {
+    margin: 0;
+    color: #6b7b50;
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase
+}
+
+.hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 8px 0 18px;
+    padding: 0 12px;
+    background: transparent;
+    color: #75845b;
+    font-family: var(--script);
+    font-size: clamp(62px, 8vw, 124px);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+
+.hero h1 span {
+    display: block
+}
+
+.hero .hero-date {
+    margin: 0;
+    color: #e8eddf;
+    font-size: 11px;
+    letter-spacing: .2em
+}
+
+.hero-portrait {
+    display: block;
+    position: relative;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: #d7deeb;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.hero-slide[data-hero-slide="bride"] .hero-portrait {
+    background: #f7f7f5
+}
+
+.hero-profile-copy>* {
+    opacity: 0;
+    transform: translateY(28px)
+}
+
+.site-content.is-open .hero-slide.is-active .hero-profile-copy>* {
+    animation: heroTextRise .7s cubic-bezier(.22, 1, .36, 1) forwards
+}
+
+.site-content.is-open .hero-slide.is-active .hero-profile-copy> :nth-child(1) {
+    animation-delay: 0s
+}
+
+.site-content.is-open .hero-slide.is-active .hero-profile-copy> :nth-child(2) {
+    animation-delay: .1s
+}
+
+.site-content.is-open .hero-slide.is-active .hero-profile-copy> :nth-child(3) {
+    animation-delay: .2s
+}
+
+.site-content.is-open .hero-slide.is-active .hero-profile-copy> :nth-child(4) {
+    animation-delay: .3s
+}
+
+@keyframes heroTextRise {
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+.hero-slide-controls {
+    position: absolute;
+    z-index: 4;
+    left: 23%;
+    bottom: 5vh;
+    display: flex;
+    gap: 10px;
+    transform: translateX(-50%)
+}
+
+.hero-slide-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .85);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    transition: width .3s ease, border-radius .3s ease, background .3s ease
+}
+
+.hero-slide-dot.is-active {
+    width: 25px;
+    border-radius: 8px;
+    background: #fff
 }
 
 .nav {
@@ -129,47 +284,12 @@ textarea {
     width: 100%
 }
 
-.hero-content {
-    position: absolute;
-    z-index: 2;
-    left: 8vw;
-    bottom: 11vh
-}
-
 .eyebrow,
 .section-kicker {
     text-transform: uppercase;
     letter-spacing: .23em;
     font-size: 10px;
     font-weight: 500
-}
-
-.hero h1 {
-    margin: 18px 0 24px;
-    font-family: var(--serif);
-    font-size: clamp(64px, 10vw, 150px);
-    font-weight: 400;
-    line-height: .74;
-    letter-spacing: -.04em
-}
-
-.hero h1 span {
-    display: block
-}
-
-.hero h1 i {
-    display: block;
-    margin: -.04em 0 -.08em 1.25em;
-    font-family: var(--script);
-    font-size: .65em;
-    font-weight: 400;
-    color: #d8e1d6
-}
-
-.hero-date {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: .28em
 }
 
 .scroll-hint {
@@ -616,28 +736,39 @@ footer small {
     }
 
     .hero {
-        min-height: 620px
+        min-height: 100svh
     }
 
-    .hero-photo {
-        background-position: 55% top
+    .hero-slide {
+        grid-template-columns: 54% 46%
     }
 
-    .hero-wash {
-        background: linear-gradient(0deg, rgba(23, 31, 28, .72), transparent 70%)
-    }
-
-    .hero-content {
-        left: 24px;
-        bottom: 14vh
+    .hero-portrait {
+        top: 68px;
+        height: calc(100% - 68px)
     }
 
     .hero h1 {
-        font-size: clamp(60px, 20vw, 88px)
+        font-size: clamp(48px, 12vw, 78px)
     }
 
-    .hero h1 i {
-        margin-left: .8em
+    .hero-profile-copy {
+        padding: 90px 12px 76px
+    }
+
+    .hero .eyebrow {
+        font-size: 8px;
+        letter-spacing: .12em
+    }
+
+    .hero .hero-date {
+        font-size: 9px;
+        letter-spacing: .1em
+    }
+
+    .hero-slide-controls {
+        left: 27%;
+        bottom: 5vh
     }
 
     .scroll-hint {
@@ -1689,10 +1820,6 @@ footer {
     background: #303c27
 }
 
-.hero-wash {
-    background: linear-gradient(90deg, rgba(45, 57, 36, .72), rgba(45, 57, 36, .18) 52%, rgba(45, 57, 36, .3)), linear-gradient(0deg, rgba(45, 57, 36, .52), transparent 50%)
-}
-
 .welcome-logo img,
 .cover-logo img,
 .wedding-mark img {
@@ -1749,7 +1876,7 @@ footer {
 .date-section h4,
 .date-section .event-number,
 footer div {
-    color: #fff
+    color: #75845b;
 }
 
 .date-section .event-date,
@@ -1852,8 +1979,9 @@ footer p {
 }
 
 .gallery-track .gallery-item {
-    flex: 0 0 min(64vw, 760px);
-    height: 560px;
+    flex: 0 0 min(42vw, 460px);
+    aspect-ratio: 2 / 3;
+    height: auto;
     scroll-snap-align: center;
     scroll-snap-stop: always;
     opacity: .55;
@@ -1935,7 +2063,6 @@ footer p {
 
     .gallery-track .gallery-item {
         flex-basis: 84vw;
-        height: 480px
     }
 
     .gallery-arrow {
@@ -1966,6 +2093,139 @@ footer p {
 .gallery-track .gallery-item {
     cursor: pointer;
     transition: opacity .6s cubic-bezier(.22, 1, .36, 1), transform .6s cubic-bezier(.22, 1, .36, 1)
+}
+
+.gallery-track .gallery-item:focus-visible {
+    outline: 2px solid #6b7b4f;
+    outline-offset: 4px
+}
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 64px 76px;
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: #fff
+}
+
+.gallery-lightbox::backdrop {
+    background: rgba(15, 22, 18, .88);
+    backdrop-filter: blur(2px)
+}
+
+.lightbox-image {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: auto;
+    max-width: min(82vw, 1100px);
+    height: auto;
+    max-height: calc(100dvh - 128px);
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 18px 70px rgba(0, 0, 0, .28)
+}
+
+.lightbox-close,
+.lightbox-arrow {
+    position: fixed;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .52);
+    border-radius: 50%;
+    background: rgba(22, 29, 24, .24);
+    color: #fff;
+    font: 300 27px/1 "Be Vietnam Pro", sans-serif;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease
+}
+
+.lightbox-close:hover,
+.lightbox-arrow:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, .18)
+}
+
+.lightbox-close:focus-visible,
+.lightbox-arrow:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px
+}
+
+.lightbox-close {
+    top: 20px;
+    right: 20px;
+    font-size: 23px
+}
+
+.lightbox-arrow {
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 32px
+}
+
+.lightbox-arrow:hover {
+    transform: translateY(-50%) scale(1.05)
+}
+
+.lightbox-prev {
+    left: 18px
+}
+
+.lightbox-next {
+    right: 18px
+}
+
+.lightbox-count {
+    position: fixed;
+    right: 0;
+    bottom: 17px;
+    left: 0;
+    margin: 0;
+    color: rgba(255, 255, 255, .78);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-align: center
+}
+
+@media(max-width:600px) {
+    .gallery-lightbox {
+        padding: 58px 54px
+    }
+
+    .lightbox-image {
+        max-width: calc(100vw - 108px);
+        max-height: calc(100dvh - 116px)
+    }
+
+    .lightbox-close,
+    .lightbox-arrow {
+        width: 38px;
+        height: 38px
+    }
+
+    .lightbox-close {
+        top: 14px;
+        right: 14px
+    }
+
+    .lightbox-prev {
+        left: 8px
+    }
+
+    .lightbox-next {
+        right: 8px
+    }
 }
 
 /* Card thông tin tiệc cưới */
@@ -2159,7 +2419,8 @@ footer p {
 @media(max-width:800px) {
     .wish-form {
         min-height: 620px;
-        padding: 118px 44px 58px
+        padding: 118px 44px 58px;
+        background: transparent url("images/guestbook-background.webp") center/150% 130% no-repeat;
     }
 }
 
@@ -2390,6 +2651,20 @@ footer p {
     gap: 0
 }
 
+.schedule-day+.schedule-day {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, .35)
+}
+
+.schedule-day h4 {
+    margin: 0 0 6px;
+    color: #fff;
+    text-align: center;
+    font: 600 19px "Cormorant Garamond", Georgia, serif;
+    letter-spacing: .04em
+}
+
 .schedule-item {
     display: grid;
     grid-template-columns: 48px 75px 28px 1fr;
@@ -2434,6 +2709,10 @@ footer p {
 }
 
 .schedule-item:last-child .schedule-dot:after {
+    display: none
+}
+
+.schedule-day-items .schedule-item:last-child .schedule-dot:after {
     display: none
 }
 
@@ -3861,6 +4140,12 @@ main .section .reveal.visible {
         transform: translate3d(0, 42px, 0) !important;
     }
 
+    #event .schedule-item.scroll-reveal-item.is-scroll-visible,
+    #rsvp .guestbook-intro>.scroll-reveal-item.is-scroll-visible,
+    #rsvp .wish-form>.scroll-reveal-item.is-scroll-visible {
+        transform: translate3d(0, 0, 0) scale(1) !important;
+    }
+
     .scroll-reveal-item.is-scroll-visible {
         transform: translate3d(0, 0, 0) scale(1) !important;
     }
@@ -3882,5 +4167,203 @@ main .section .reveal.visible {
 @media (max-width: 320px) {
     .gift-trigger {
         left: calc(50% - 130px);
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-slide {
+        display: block
+    }
+
+    .hero-portrait {
+        position: absolute;
+        left: 0;
+        top: 68px;
+        width: 100%;
+        height: calc(100% - 68px);
+        object-position: center top
+    }
+
+    .hero-profile-copy {
+        position: absolute;
+        z-index: 2;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        padding: 28px 16px 68px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, .78) 22%, rgba(255, 255, 255, .94) 100%);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px)
+    }
+
+    .hero-profile-copy:before,
+    .hero-profile-copy:after {
+        display: none
+    }
+
+    .hero .eyebrow {
+        margin-bottom: 8px;
+        color: #6b7b50
+    }
+
+    .hero h1 {
+        margin: 3px 0 7px;
+        padding: 0;
+        font-size: clamp(38px, 10vw, 50px);
+        line-height: 1;
+        white-space: nowrap
+    }
+
+    .hero .hero-date {
+        color: #6b7b50;
+        font-size: 9px
+    }
+
+    .hero-slide-controls {
+        left: 50%;
+        bottom: 16px
+    }
+
+    .hero-slide-dot {
+        border-color: rgba(67, 83, 49, .75)
+    }
+
+    .hero-slide-dot.is-active {
+        background: #728158
+    }
+
+    .wedding-schedule {
+        padding: 34px 14px 36px
+    }
+
+    .schedule-day+.schedule-day {
+        margin-top: 26px;
+        padding-top: 18px
+    }
+
+    .schedule-day h4 {
+        font-size: 18px
+    }
+
+    .schedule-item {
+        grid-template-columns: 30px 48px 14px minmax(0, 1fr);
+        gap: 6px;
+        min-height: 58px
+    }
+
+    .schedule-icon {
+        width: 29px;
+        height: 29px
+    }
+
+    .schedule-item time {
+        font-size: 12px
+    }
+
+    .schedule-item p {
+        min-width: 0;
+        font-size: 14px;
+        line-height: 1.25
+    }
+
+    .schedule-dot:after {
+        top: 10px;
+        height: 48px
+    }
+
+    .wish-form {
+        min-height: 560px;
+        padding: 88px 22px 38px;
+        gap: 14px
+    }
+
+    .wish-form label,
+    .wish-form input,
+    .wish-form textarea {
+        min-width: 0
+    }
+}
+
+.wedding-countdown {
+    width: min(760px, calc(100% - 40px));
+    margin: 0 auto 70px;
+    padding: 34px 40px 30px;
+    border: 1px solid rgba(107, 123, 79, .2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .62);
+    text-align: center;
+    box-shadow: 0 16px 42px rgba(70, 87, 46, .08)
+}
+
+.wedding-countdown .section-kicker {
+    margin: 0 0 6px;
+    color: #6b7b4f;
+    font-size: 10px;
+    letter-spacing: .18em;
+    text-transform: uppercase
+}
+
+.wedding-countdown h2 {
+    margin: 0 0 22px;
+    color: #6b7b4f;
+    font: 500 clamp(30px, 4vw, 42px)/1.1 "Cormorant Garamond", Georgia, serif
+}
+
+.wedding-countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr))
+}
+
+.wedding-countdown-grid[hidden] {
+    display: none
+}
+
+.countdown-unit {
+    display: grid;
+    gap: 5px;
+    border-right: 1px solid rgba(107, 123, 79, .22)
+}
+
+.countdown-unit:last-child {
+    border-right: 0
+}
+
+.countdown-unit strong {
+    color: #6b7b4f;
+    font: 400 clamp(34px, 5vw, 52px)/1 "Cormorant Garamond", Georgia, serif;
+    font-variant-numeric: tabular-nums
+}
+
+.countdown-unit span {
+    color: #6b7b4fb3;
+    font-size: 9px;
+    letter-spacing: .2em;
+    text-transform: uppercase
+}
+
+.countdown-message {
+    margin: 0;
+    color: #6b7b4f;
+    font: italic 21px/1.5 "Cormorant Garamond", Georgia, serif
+}
+
+@media(max-width:600px) {
+    .wedding-countdown {
+        margin-bottom: 48px;
+        padding: 28px 16px 24px
+    }
+
+    .wedding-countdown-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 18px
+    }
+
+    .countdown-unit:nth-child(2) {
+        border-right: 0
+    }
+
+    .countdown-unit:nth-child(-n+2) {
+        padding-bottom: 13px;
+        border-bottom: 1px solid rgba(107, 123, 79, .22)
     }
 }
