@@ -3622,17 +3622,15 @@ footer p {
     text-transform: uppercase
 }
 
-.gift-qr-placeholder {
-    aspect-ratio: 1;
-    width: min(165px, 100%);
+.gift-qr-image {
+    display: block;
+    width: min(100%, 240px);
+    height: auto;
     margin: 0 auto 15px;
-    display: grid;
-    place-items: center;
-    border: 1px dashed #8da578;
+    border: 1px solid #6b7b4f22;
     border-radius: 7px;
     background: #fff;
-    color: #6b7b4f99;
-    font-size: 11px
+    object-fit: contain
 }
 
 .gift-account dl {
@@ -3767,8 +3765,8 @@ footer p {
         gap: 16px
     }
 
-    .gift-qr-placeholder {
-        max-width: 200px
+    .gift-qr-image {
+        width: min(100%, 240px)
     }
 
     .gift-account {

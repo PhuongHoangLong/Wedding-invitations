@@ -13,7 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Great+Vibes&amp;display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="index.css?v=guestbook-mobile-2">
+    <link rel="stylesheet" href="index.css?v=gift-qr-1">
 </head>
 
 <body>
@@ -151,42 +151,7 @@
                 </div>
                 <div class="wedding-schedule reveal">
                     <h3>Lịch trình ngày cưới</h3>
-                    <div class="schedule-list">
-                        <section class="schedule-day" aria-labelledby="scheduleDay19">
-                            <h4 id="scheduleDay19">Ngày 19 tháng 12</h4>
-                            <div class="schedule-day-items">
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-champagne-glasses"
-                                            aria-hidden="true"></i></span><time>17:00</time><span class="schedule-dot"></span>
-                                    <p>Đón khách</p>
-                                </div>
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-utensils"
-                                            aria-hidden="true"></i></span><time>17:30</time><span class="schedule-dot"></span>
-                                    <p>Khai tiệc</p>
-                                </div>
-                            </div>
-                        </section>
-                        <section class="schedule-day" aria-labelledby="scheduleDay20">
-                            <h4 id="scheduleDay20">Ngày 20 tháng 12</h4>
-                            <div class="schedule-day-items">
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-champagne-glasses"
-                                            aria-hidden="true"></i></span><time>10:00</time><span class="schedule-dot"></span>
-                                    <p>Đón khách</p>
-                                </div>
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-utensils"
-                                            aria-hidden="true"></i></span><time>10:30</time><span class="schedule-dot"></span>
-                                    <p>Khai tiệc</p>
-                                </div>
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-ring"
-                                            aria-hidden="true"></i></span><time>12:00</time><span class="schedule-dot"></span>
-                                    <p>Nghi lễ thành hôn</p>
-                                </div>
-                                <div class="schedule-item"><span class="schedule-icon"><i class="fa-solid fa-camera"
-                                            aria-hidden="true"></i></span><time>12:30</time><span class="schedule-dot"></span>
-                                    <p>Chụp hình kỷ niệm</p>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
+                    <div class="schedule-list" id="scheduleList"></div>
                 </div>
             </section>
 
@@ -275,41 +240,41 @@
                         <p class="gift-message">Sự hiện diện của bạn là món quà ý nghĩa nhất đối với chúng mình.</p>
                         <div class="gift-accounts">
                             <section class="gift-account" data-gift-side="groom">
-                                <h4>Chú rể</h4><!-- Replace this placeholder with groom QR image -->
-                                <div class="gift-qr-placeholder">QR CHÚ RỂ</div>
+                                <h4>Chú rể</h4>
+                                <img class="gift-qr-image" src="images/gift-qr-groom.png" alt="Mã QR Techcombank của Phương Hoàng Long">
                                 <dl>
                                     <div>
                                         <dt>Ngân hàng</dt>
-                                        <dd>Đang cập nhật</dd>
+                                        <dd>Techcombank</dd>
                                     </div>
                                     <div>
                                         <dt>Chủ tài khoản</dt>
-                                        <dd>HOÀNG LONG</dd>
+                                        <dd>PHUONG HOANG LONG</dd>
                                     </div>
                                     <div>
                                         <dt>Số tài khoản</dt>
-                                        <dd>0000000000</dd>
+                                        <dd>1903 6151 7140 19</dd>
                                     </div>
-                                </dl><button class="copy-account" type="button" data-copy="0000000000"><i
+                                </dl><button class="copy-account" type="button" data-copy="19036151714019"><i
                                         class="fa-regular fa-copy" aria-hidden="true"></i> Sao chép STK</button>
                             </section>
                             <section class="gift-account" data-gift-side="bride">
-                                <h4>Cô dâu</h4><!-- Replace this placeholder with bride QR image -->
-                                <div class="gift-qr-placeholder">QR CÔ DÂU</div>
+                                <h4>Cô dâu</h4>
+                                <img class="gift-qr-image" src="images/gift-qr-bride.png" alt="Mã QR MB Bank của Vũ Thị Mai Hoa">
                                 <dl>
                                     <div>
                                         <dt>Ngân hàng</dt>
-                                        <dd>Đang cập nhật</dd>
+                                        <dd>MB Bank</dd>
                                     </div>
                                     <div>
                                         <dt>Chủ tài khoản</dt>
-                                        <dd>MAI HOA</dd>
+                                        <dd>VŨ THỊ MAI HOA</dd>
                                     </div>
                                     <div>
                                         <dt>Số tài khoản</dt>
-                                        <dd>0000000000</dd>
+                                        <dd>0972452803</dd>
                                     </div>
-                                </dl><button class="copy-account" type="button" data-copy="0000000000"><i
+                                </dl><button class="copy-account" type="button" data-copy="0972452803"><i
                                         class="fa-regular fa-copy" aria-hidden="true"></i> Sao chép STK</button>
                             </section>
                         </div>
@@ -354,7 +319,7 @@
 
     <script src="guests.js"></script>
     <script src="supabase-config.js?v=1"></script>
-    <script src="index.js?v=gallery-lightbox-3"></script>
+    <script src="index.js?v=family-schedule-1"></script>
 </body>
 
 </html>

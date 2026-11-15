@@ -36,10 +36,49 @@ const familyVenue = {
     mapUrl: "https://maps.app.goo.gl/1xuwnMnj9jxj4D9N6"
   },
   bride: {
-    name: "Tư gia nhà gái",
-    address: "Khu 3, thôn Phượng Lâu, xã Vĩnh Thành, Phú Thọ",
-    mapUrl: "https://maps.app.goo.gl/uUEvXsZQYYS36xQ1A"
+    name: "Nhà văn hóa thôn Phượng Lâu",
+    address: "Khu 2, Bờ kênh, xã Vĩnh Thành, tỉnh Phú Thọ",
+    mapUrl: "https://maps.app.goo.gl/w64dCNDFrRyD2w1U8"
   }
+};
+
+const familySchedules = {
+  groom: [
+    {
+      date: "Ngày 19 tháng 12",
+      events: [
+        { time: "17:00", title: "Đón khách", icon: "fa-champagne-glasses" },
+        { time: "17:30", title: "Khai tiệc", icon: "fa-utensils" }
+      ]
+    },
+    {
+      date: "Ngày 20 tháng 12",
+      events: [
+        { time: "10:00", title: "Đón khách", icon: "fa-champagne-glasses" },
+        { time: "10:30", title: "Khai tiệc", icon: "fa-utensils" },
+        { time: "12:00", title: "Nghi lễ thành hôn", icon: "fa-ring" },
+        { time: "12:30", title: "Chụp hình kỷ niệm", icon: "fa-camera" }
+      ]
+    }
+  ],
+  bride: [
+    {
+      date: "Ngày 19 tháng 12",
+      events: [
+        { time: "16:00", title: "Đón khách", icon: "fa-champagne-glasses" },
+        { time: "16:30", title: "Khai tiệc", icon: "fa-utensils" }
+      ]
+    },
+    {
+      date: "Ngày 20 tháng 12",
+      events: [
+        { time: "10:00", title: "Đón khách", icon: "fa-champagne-glasses" },
+        { time: "10:30", title: "Khai tiệc", icon: "fa-utensils" },
+        { time: "11:00", title: "Nghi lễ thành hôn", icon: "fa-ring" },
+        { time: "11:20", title: "Đưa dâu", icon: "fa-car-side" }
+      ]
+    }
+  ]
 };
 
 const guestId = new URLSearchParams(window.location.search).get("id")?.trim().toLowerCase();
@@ -72,6 +111,48 @@ function renderGiftAccount(side) {
     account.setAttribute("aria-hidden", String(!isSelected));
   });
   document.querySelector(".gift-accounts")?.classList.toggle("is-single", Boolean(side));
+}
+
+function renderFamilySchedule(side) {
+  const scheduleList = document.querySelector("#scheduleList");
+  const days = familySchedules[side];
+  scheduleList.replaceChildren(...days.map((day, dayIndex) => {
+    const section = document.createElement("section");
+    const headingId = `scheduleDay${19 + dayIndex}`;
+    section.className = "schedule-day";
+    section.setAttribute("aria-labelledby", headingId);
+
+    const heading = document.createElement("h4");
+    heading.id = headingId;
+    heading.textContent = day.date;
+
+    const events = document.createElement("div");
+    events.className = "schedule-day-items";
+    day.events.forEach(event => {
+      const item = document.createElement("div");
+      item.className = "schedule-item";
+
+      const icon = document.createElement("span");
+      icon.className = "schedule-icon";
+      const iconGlyph = document.createElement("i");
+      iconGlyph.className = `fa-solid ${event.icon}`;
+      iconGlyph.setAttribute("aria-hidden", "true");
+      icon.append(iconGlyph);
+
+      const time = document.createElement("time");
+      time.textContent = event.time;
+      const dot = document.createElement("span");
+      dot.className = "schedule-dot";
+      const title = document.createElement("p");
+      title.textContent = event.title;
+
+      item.append(icon, time, dot, title);
+      events.append(item);
+    });
+
+    section.append(heading, events);
+    return section;
+  }));
 }
 
 const welcomeScreen = document.querySelector("#welcomeScreen");
@@ -133,6 +214,7 @@ document.querySelectorAll("[data-side]").forEach(button => {
     const side = button.dataset.side;
     const invitationLine = document.querySelector("#coverInvitationLine");
     if (invitationLine) invitationLine.textContent = guestCopy[side];
+    renderFamilySchedule(side);
     document.querySelectorAll("[data-family-venue]").forEach(element => {
       element.textContent = familyVenue[side].name;
     });
