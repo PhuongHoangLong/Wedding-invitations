@@ -214,6 +214,9 @@ document.querySelectorAll("[data-side]").forEach(button => {
     const side = button.dataset.side;
     const invitationLine = document.querySelector("#coverInvitationLine");
     if (invitationLine) invitationLine.textContent = guestCopy[side];
+    document.querySelectorAll("[data-family-wedding-time]").forEach(element => {
+      element.textContent = side === "bride" ? "10:00" : "11:00";
+    });
     renderFamilySchedule(side);
     document.querySelectorAll("[data-family-venue]").forEach(element => {
       element.textContent = familyVenue[side].name;
@@ -341,6 +344,8 @@ function startScrollReveal() {
   const revealSelectors = [
     "#invitation .wedding-mark",
     "#invitation .section-kicker",
+    "#invitation .family-meal",
+    "#invitation .family-meal-divider",
     "#invitation h2",
     "#invitation .invitation-time",
     "#invitation .invitation-date",
