@@ -2266,6 +2266,17 @@ footer p {
     letter-spacing: .12em
 }
 
+.family-meal {
+    margin: 22px auto 36px;
+}
+
+.family-meal-divider {
+    width: min(100%, 520px);
+    height: 1px;
+    margin: 0 auto 26px;
+    background: #6b7b4f66;
+}
+
 .invitation-info h2 {
     font-size: clamp(25px, 3.2vw, 38px);
     font-weight: 500;
